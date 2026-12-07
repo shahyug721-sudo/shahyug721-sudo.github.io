@@ -60,16 +60,44 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 <header>
   <h1>Yug Shah</h1>
   <p class="role">Full Stack Software Engineer</p>
-  <p>I build and ship web platforms, data pipelines and AI features. Since May 2026 I have been a software engineering intern at a US travel tech company, where my work is used every day by teams in the US and India. Integrated MBA Tech in AI &amp; Machine Learning, graduating 2028.</p>
+  <p>I build and ship web platforms, data pipelines and AI features. Since May 2026 I have been a software engineering intern at a US travel tech company, where I have shipped 12+ apps and tools used by its teams in the US and India, from role-secured workflow platforms to an AI translation and voice pipeline. Integrated B.Tech + MBA in AI &amp; Machine Learning, graduating 2028.</p>
   <div class="links">
     <a class="btn primary" href="mailto:shahyug721@gmail.com">Email me</a>
     <a class="btn" href="https://linkedin.com/in/yug-shah06">LinkedIn</a>
     <a class="btn" href="https://github.com/shahyug721-sudo">GitHub</a>
   </div>
-  <div class="note">Work done for my employer is described here at the level of design, decisions and results. Its code, internal tools, data and partner names are confidential and are not shown. I'm happy to walk through any of it in detail in an interview. Code for my personal projects is public.</div>
+  <div class="note">Work done for my employer is described here at the level of design, decisions and results. Its code, internal tools, data and partner names are confidential and are not shown. I'm happy to walk through any of it in detail in an interview. Code for my personal projects is public unless marked otherwise.</div>
 </header>
 
 <h2 class="section">Production work</h2>
+
+<article>
+  <h3>AI translation &amp; voice pipeline</h3>
+  <p class="meta">Turns an English GPS audio tour into other languages · in use by the content team</p>
+  <ul class="stack"><li>Python</li><li>Flask</li><li>DeepL</li><li>ElevenLabs</li><li>PostgreSQL</li><li>Blob storage</li><li>JWT (RS256)</li><li>pytest</li></ul>
+  <p>Making a tour in another language was manual: copy each stop's script out of the tour editor, translate it, voice it stop by stop, then import the audio back. A tour has dozens of stops, and each clip has to fit the time between two GPS triggers, or the narration runs into the next stop.</p>
+  <h4>How a tour is built</h4>
+  <ol class="flow">
+    <li><b>Fetch</b>Latest version of the English tour read live from the tour editor's API</li>
+    <li><b>Translate</b>Each stop translated, with terms the team keeps in English</li>
+    <li><b>Voice</b>Narrator voice per language; each clip timed against the English stop</li>
+    <li><b>Review</b>Stop-by-stop QA: listen, edit, re-translate or re-record</li>
+    <li><b>Publish</b>On approval only, sent back as a draft tour linked to its English parent</li>
+  </ol>
+  <h4>Decisions and lessons</h4>
+  <ul class="points">
+    <li><strong>Nothing reaches the editor until a person approves.</strong> Translations and audio stay local until then, so a half-finished job can never leave a broken tour behind.</li>
+    <li><strong>Paid work is never repeated.</strong> State is saved after every recorded stop, so a crash or a voice provider running out of credits resumes where it stopped instead of re-billing finished stops.</li>
+    <li><strong>Shipped for colleagues without Python:</strong> a packaged Windows app that updates itself from published releases, checking each download's SHA-256 before installing.</li>
+    <li><strong>Moving to the cloud without storing passwords:</strong> the hosted version reads the company's existing sign-in token, verifies its RS256 signature with the auth service's public key, and admits only people with the translation role.</li>
+  </ul>
+  <h4>Results</h4>
+  <div class="results">
+    <div class="stat"><div class="n">1st</div><div class="l">Hindi tour delivered by a colleague using it</div></div>
+    <div class="stat"><div class="n">Hindi · Marathi · Gujarati</div><div class="l">plus European languages</div></div>
+    <div class="stat"><div class="n">90+</div><div class="l">automated tests</div></div>
+  </div>
+</article>
 
 <article>
   <h3>Internal team platforms</h3>
@@ -89,12 +117,13 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
     <li><strong>Permissions live in the database rules and the API, not the UI.</strong> A review found two screens that computed the user's permission but never applied it, so signed-out visitors saw 217 editable fields. The writes were already refused by the rules, which made it worse: edits appeared, then silently vanished. I threaded the permission through every input and added a cheap regression check: count enabled inputs on each page while signed out.</li>
     <li><strong>An empty read must never trigger a write.</strong> When the database refused reads, two start-up seeders mistook the empty result for an empty board and re-wrote 491 rows. I removed every write-on-empty-read path, traced the exact batches from document create times, and built a clean-up that deletes a duplicate only when another copy of the same task survives.</li>
     <li><strong>The log is append-only and written after the change succeeds,</strong> so it never records edits the database rejected.</li>
+    <li><strong>Cut over two live dashboards with no data loss.</strong> The import only reads the old boards and prefixes every id with its source, so nothing collides; the old addresses were then forwarded to the new platform, so going back is a one-line revert. Its daily status email moved over to a scheduled job.</li>
   </ul>
   <h4>Results</h4>
   <div class="results">
     <div class="stat"><div class="n">670+</div><div class="l">tasks across 6 boards</div></div>
     <div class="stat"><div class="n">3 roles</div><div class="l">enforced in security rules</div></div>
-    <div class="stat"><div class="n">86</div><div class="l">end-to-end UI checks on the workflow platform</div></div>
+    <div class="stat"><div class="n">150</div><div class="l">end-to-end checks (API + UI) on the workflow platform</div></div>
     <div class="stat"><div class="n">11 apps</div><div class="l">migrated to the company's hosting team, all verified live</div></div>
   </div>
 </article>
@@ -121,10 +150,38 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
   </ul>
   <h4>Results</h4>
   <div class="results">
-    <div class="stat"><div class="n">770 → 21,292</div><div class="l">verified licences</div></div>
+    <div class="stat"><div class="n">770 → 21,633</div><div class="l">verified licences</div></div>
     <div class="stat"><div class="n">31,288</div><div class="l">images audited</div></div>
     <div class="stat"><div class="n">1,587</div><div class="l">design files traced to source photos</div></div>
   </div>
+</article>
+
+<article>
+  <h3>Tour closure monitor</h3>
+  <p class="meta">Hourly check of every tour stop against national park alerts</p>
+  <ul class="stack"><li>Python</li><li>PostgreSQL</li><li>Serverless cron</li><li>NPS API</li><li>Email alerts</li></ul>
+  <p>When a park road or trail closes, a tour can send drivers to a stop they cannot reach, and the team usually heard about it from customers. The monitor imports each tour's stops, links them to their parks and checks the National Park Service alerts every hour.</p>
+  <ul class="points">
+    <li><strong>One data model for every tour,</strong> replacing a single-tour pilot that ran on one PC, with SQLite for local tests and Postgres in production.</li>
+    <li><strong>Closures email the team at once;</strong> everything else goes into one daily summary, so alerts stay worth reading.</li>
+    <li><strong>Co-located the functions with the database:</strong> moving them into the database's region removed about 200 ms of cross-region latency from every query.</li>
+  </ul>
+  <div class="results">
+    <div class="stat"><div class="n">8 stops</div><div class="l">flagged on a closed mountain road on its first real tour (180 stops)</div></div>
+  </div>
+</article>
+
+<article>
+  <h3>Tour discovery web app</h3>
+  <p class="meta">Map-first site for browsing and planning audio tours · prototype for management</p>
+  <ul class="stack"><li>React</li><li>Vite</li><li>Mapbox GL / MapLibre</li><li>Serverless functions</li><li>NPS &amp; Weather APIs</li></ul>
+  <p>A site where travellers find tours on a map, see what each park looks like today, and plan a multi-day trip. Tour routes and stops were generated from the tour editor's route exports for 225 tours.</p>
+  <ul class="points">
+    <li><strong>Live park data without exposing keys:</strong> serverless functions fetch hours, alerts and forecasts and cache them (a day for park details, 30 minutes for alerts and weather).</li>
+    <li><strong>Only licensed photos.</strong> Tour photos are picked from images the licence audit had already verified; tours without one show a drawn route sketch instead.</li>
+    <li><strong>Fast first load:</strong> resized, self-hosted WebP photos, the map library loaded only when a map scrolls into view, and a free map style as fallback when no paid map key is set.</li>
+    <li><strong>Trip planner:</strong> turns a short request ("3 days in Zion, hiking, with kids") into day-by-day plans from tours, nearby trails and drive times.</li>
+  </ul>
 </article>
 
 <article>
@@ -154,7 +211,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
   <p>Each motorcycle tour booking was turned into a Google My Maps route by hand: hotels, rental offices, daily routes and stops. The team already had thousands of hand-made maps, which became the training data.</p>
   <h4>Pipeline</h4>
   <ol class="flow">
-    <li><b>Read</b>Hotel voucher PDFs and the itinerary text</li>
+    <li><b>Read</b>Hotel voucher PDFs (OCR for scans) and the itinerary text</li>
     <li><b>Pin</b>Hotels and offices from the team's own past pins, then geocoders</li>
     <li><b>Match</b>Candidate routes from a spatial index over 3,803 past maps</li>
     <li><b>Route</b>Routing engine only where no past route fits</li>
@@ -171,11 +228,11 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
     <div class="stat"><div class="n">~90%</div><div class="l">of the manual mapping work automated</div></div>
     <div class="stat"><div class="n">15 min → secs</div><div class="l">per map build</div></div>
     <div class="stat"><div class="n">6 / 6</div><div class="l">days of routes reproduced on a held-out tour, stops within 1 m</div></div>
-    <div class="stat"><div class="n">78</div><div class="l">automated tests</div></div>
+    <div class="stat"><div class="n">85</div><div class="l">automated tests</div></div>
   </div>
 </article>
 
-<h2 class="section">Personal projects (code public)</h2>
+<h2 class="section">Personal projects</h2>
 
 <article>
   <h3>Adaptive emergency corridor</h3>
@@ -194,6 +251,22 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
   <p class="meta">Restaurant stock app · <a href="https://github.com/shahyug721-sudo/Inventory-Manager-">Code</a></p>
   <ul class="stack"><li>FastAPI</li><li>MongoDB</li><li>React Native / Expo</li><li>TypeScript</li></ul>
   <p>Staff photograph a supplier invoice. A vision model reads each line, a matcher maps it to the catalogue and learns each supplier's shorthand from every correction, and stock only changes after a person confirms. Stock is derived from an append-only ledger, so every number can be explained. 71 API tests cover AI rate limits and checks that one restaurant can never see another's data.</p>
+</article>
+
+<article>
+  <h3>LCOV Cricket: live scoring and auction</h3>
+  <p class="meta">Built for a 6-team community tournament · auction run live · code private (players' personal data)</p>
+  <ul class="stack"><li>React</li><li>Vite</li><li>Node.js serverless</li><li>PostgreSQL</li><li>Vanilla JS</li></ul>
+  <p>Two apps for one tournament: a phone-first scoring app that anyone can follow live, and an auction screen shown on a projector where team owners bid for players.</p>
+  <ul class="points">
+    <li><strong>Scoring is event-sourced.</strong> Each ball is stored as an event and every score, stat and net run rate is derived from them, so undo is just removing the last event, and tied matches start a super over automatically.</li>
+    <li><strong>Many viewers, small database:</strong> the match state is cached at the CDN for 2 seconds, so a crowd refreshing their phones barely touches it.</li>
+    <li><strong>The auction enforces the rules for the operator:</strong> bid steps, purse reserve for the players a team still needs, and squad quotas, including women per team. I tested the rules with 3,000 simulated auctions before the live one.</li>
+  </ul>
+  <div class="results">
+    <div class="stat"><div class="n">40</div><div class="l">players auctioned live to 6 teams (48-player tournament)</div></div>
+    <div class="stat"><div class="n">3,000</div><div class="l">simulated auctions run as a rules test</div></div>
+  </div>
 </article>
 
 <footer>Yug Shah · Mumbai, India · <a href="mailto:shahyug721@gmail.com">shahyug721@gmail.com</a></footer>
